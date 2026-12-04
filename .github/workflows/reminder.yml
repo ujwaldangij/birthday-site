@@ -1,0 +1,27 @@
+name: Birthday reminder
+on:
+  schedule:
+    - cron: '30 4 * * *'   # roz subah 10:00 IST
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Test mail (sabko abhi bhejo)
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save nodemailer@6
+      - run: node scripts/remind.js
+        env:
+          MAIL_USER: uts.com.in@gmail.com
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          TEST: ${{ inputs.test }}
